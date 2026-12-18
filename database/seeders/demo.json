@@ -1,0 +1,165 @@
+{
+  "posts": [
+    {
+      "id": 1,
+      "title": "The quiet art of slowing down",
+      "category": "Lifestyle",
+      "image": "/images/hero.jpg",
+      "excerpt": "In a world that celebrates doing more, perhaps the most radical thing we can do is pause, breathe, and simply be.",
+      "content": "There is a certain beauty in doing less. When we stop rushing from one task to another, we begin to notice things we have been missing: the warmth of morning light, the sound of rain, a conversation that deserves our full attention.\n\nSlowing down is not about giving up ambition. It is about choosing where our energy goes. Start with one small ritual: a walk without your phone, a slow breakfast, or five minutes of silence.\n\nOver time, these little moments become a way of living. We learn to be present rather than simply productive.",
+      "user": {
+        "id": 2,
+        "name": "Maya Chen",
+        "bio": "Writing about the little things that make life meaningful.",
+        "role": "user"
+      },
+      "views": 1248,
+      "reactions_count": 86,
+      "comments_count": 12,
+      "bookmarks_count": 35,
+      "featured": true,
+      "status": "published",
+      "created_at": "2026-12-15T10:00:00Z",
+      "reading_time": 5
+    },
+    {
+      "id": 2,
+      "title": "Designing for a more intentional life",
+      "category": "Design",
+      "image": "/images/desk.jpg",
+      "excerpt": "A few simple design principles that can transform how we work, live, and create.",
+      "content": "Good design starts with asking what matters. Remove distractions, make room for the essential and let your environment support the life you want.\n\nAn intentional space is not always minimal. It is a space where each object has a purpose. Take time to consider how the things around you influence your daily experience.",
+      "user": {
+        "id": 1,
+        "name": "Israil",
+        "bio": "Student and developer.",
+        "role": "user"
+      },
+      "views": 825,
+      "reactions_count": 54,
+      "comments_count": 8,
+      "bookmarks_count": 21,
+      "status": "published",
+      "created_at": "2026-12-14T10:00:00Z",
+      "reading_time": 4
+    },
+    {
+      "id": 3,
+      "title": "A morning ritual worth keeping",
+      "category": "Lifestyle",
+      "image": "/images/coffee.jpg",
+      "excerpt": "Finding a little calm in the familiar comfort of an everyday cup of coffee.",
+      "content": "A morning ritual can create a gentle pause before the day begins. Heat the water, pour your coffee and take a moment to enjoy the scent.\n\nConsistency matters more than complexity. Choose something small enough that you can return to it every day.",
+      "user": {
+        "id": 2,
+        "name": "Maya Chen",
+        "bio": "Writing about the little things that make life meaningful.",
+        "role": "user"
+      },
+      "views": 614,
+      "reactions_count": 42,
+      "comments_count": 5,
+      "bookmarks_count": 18,
+      "status": "published",
+      "created_at": "2026-12-13T10:00:00Z",
+      "reading_time": 3
+    },
+    {
+      "id": 4,
+      "title": "Where the mountains meet the sky",
+      "category": "Travel",
+      "image": "/images/travel.jpg",
+      "excerpt": "A journey through landscapes that remind us how vast and wonderful the world is.",
+      "content": "Travel often teaches us more about ourselves than about a destination. On a winding road through the mountains, the everyday concerns seem a little smaller.\n\nThe best memories are often the unscheduled ones. Leave room for wonder, and remember to take care of the places you visit.",
+      "user": {
+        "id": 4,
+        "name": "Sofia Patel",
+        "bio": "Finding stories in places near and far.",
+        "role": "user"
+      },
+      "views": 982,
+      "reactions_count": 72,
+      "comments_count": 9,
+      "bookmarks_count": 30,
+      "status": "published",
+      "created_at": "2026-12-12T10:00:00Z",
+      "reading_time": 6
+    },
+    {
+      "id": 5,
+      "title": "Building technology with a human touch",
+      "category": "Technology",
+      "image": "/images/architecture.jpg",
+      "excerpt": "Why empathy is still the most important tool in a developer’s toolkit.",
+      "content": "Technology is most useful when it solves genuine problems. Before choosing a framework or writing a line of code, listen to the people who will use the product.\n\nA thoughtful application is accessible, reliable and easy to understand. Small improvements can make a big difference.",
+      "user": {
+        "id": 5,
+        "name": "James Park",
+        "bio": "Ideas at the intersection of technology and life.",
+        "role": "user"
+      },
+      "views": 507,
+      "reactions_count": 31,
+      "comments_count": 4,
+      "bookmarks_count": 12,
+      "status": "published",
+      "created_at": "2026-12-11T10:00:00Z",
+      "reading_time": 5
+    },
+    {
+      "id": 6,
+      "title": "Making room for creativity",
+      "category": "Culture",
+      "image": "/images/art.jpg",
+      "excerpt": "Rediscover the joy of creating something without needing it to be perfect.",
+      "content": "Creativity thrives when we give ourselves permission to experiment. Make something just for the pleasure of making it.\n\nA notebook, a pencil or a simple conversation can spark a new idea. Practice noticing the world around you.",
+      "user": {
+        "id": 1,
+        "name": "Israil",
+        "bio": "Student and developer.",
+        "role": "user"
+      },
+      "views": 420,
+      "reactions_count": 25,
+      "comments_count": 2,
+      "bookmarks_count": 10,
+      "status": "published",
+      "created_at": "2026-12-10T10:00:00Z",
+      "reading_time": 4
+    }
+  ],
+  "categories": [
+    "Design",
+    "Lifestyle",
+    "Technology",
+    "Travel",
+    "Culture",
+    "Personal growth"
+  ],
+  "authors": [
+    {
+      "id": 2,
+      "name": "Maya Chen",
+      "bio": "Writing about the little things that make life meaningful.",
+      "role": "user"
+    },
+    {
+      "id": 3,
+      "name": "Alex Morgan",
+      "bio": "Designer, curious mind and lifelong learner.",
+      "role": "user"
+    },
+    {
+      "id": 4,
+      "name": "Sofia Patel",
+      "bio": "Finding stories in places near and far.",
+      "role": "user"
+    },
+    {
+      "id": 5,
+      "name": "James Park",
+      "bio": "Ideas at the intersection of technology and life.",
+      "role": "user"
+    }
+  ]
+}
