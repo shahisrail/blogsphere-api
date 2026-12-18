@@ -177,15 +177,16 @@ class BlogController extends Controller
         return $this->payload($post, $r);
     }
 
-    private function postData(Request $r)
+    private function postData(Request $r, ?Post $existing = null)
     {
         $d = $r->validate(['title' => 'required|string|max:180', 'excerpt' => 'required|string|max:300', 'content' => 'required|string|max:100000', 'content_format' => 'sometimes|in:markdown,html', 'category' => 'required|exists:categories,name', 'status' => 'required|in:draft,pending,scheduled', 'slug' => ['nullable', 'alpha_dash', 'max:190', Rule::unique('posts')->ignore($r->route('post')?->id)], 'seo_title' => 'nullable|string|max:180', 'meta_description' => 'nullable|string|max:300', 'tags' => 'nullable|array|max:10', 'tags.*' => 'string|max:30', 'scheduled_at' => 'nullable|date|after:now', 'cover' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:5120', 'remove_cover' => 'sometimes|boolean']);
         if (($d['status'] ?? '') === 'scheduled' && empty($d['scheduled_at'])) throw \Illuminate\Validation\ValidationException::withMessages(['scheduled_at' => 'Choose a future publishing date.']);
         unset($d['cover']);
         if ($d['remove_cover'] ?? false) $d['image'] = '/images/desk.jpg';
         unset($d['remove_cover']);
-        if (($d['content_format'] ?? 'markdown') === 'html') $d['content'] = RichText::clean($d['content']);
-        $d['slug'] = ($d['slug'] ?? null) ?: Str::slug($d['title']).'-'.Str::lower(Str::random(6));
+        $d['content_format'] = $d['content_format'] ?? $existing?->content_format ?? 'markdown';
+        if ($d['content_format'] === 'html') $d['content'] = RichText::clean($d['content']);
+        $d['slug'] = ($d['slug'] ?? null) ?: ($existing?->slug ?: Str::slug($d['title']).'-'.Str::lower(Str::random(6)));
         if ($r->hasFile('cover')) {
             $d['image'] = '/storage/'.$r->file('cover')->store('covers', 'public');
         }$d['reading_time'] = max(1, (int) ceil(str_word_count(strip_tags($d['content'])) / 200));
@@ -213,7 +214,7 @@ class BlogController extends Controller
     public function update(Request $r, Post $post)
     {
         $u = $this->owner($r, $post);
-        $d = $this->postData($r);
+        $d = $this->postData($r, $post);
         if ($d['status'] === 'scheduled' && $u->role !== 'admin') $d['status'] = 'pending';
         $post->update($d);
 

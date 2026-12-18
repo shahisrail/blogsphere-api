@@ -133,6 +133,16 @@ class BlogWorkflowTest extends TestCase
         $this->assertStringNotContainsString('evil.example', \App\Support\RichText::clean('<iframe src="https://evil.example/embed/abc123"></iframe>'));
     }
 
+    public function test_editing_html_keeps_its_format_and_slug_when_omitted(): void
+    {
+        Sanctum::actingAs($this->writer());
+        $created = $this->postJson('/api/posts', ['title' => 'Original story', 'excerpt' => 'Summary', 'content' => '<p>Safe</p>', 'content_format' => 'html', 'category' => 'Lifestyle', 'status' => 'draft'])->assertOk()->json();
+        $updated = $this->putJson('/api/posts/'.$created['id'], ['title' => 'Renamed story', 'excerpt' => 'Summary', 'content' => '<p>Safe</p><script>alert(1)</script>', 'category' => 'Lifestyle', 'status' => 'draft'])->assertOk()->json();
+        $this->assertSame('html', $updated['content_format']);
+        $this->assertSame($created['slug'], $updated['slug']);
+        $this->assertStringNotContainsString('script', $updated['content']);
+    }
+
     public function test_editor_image_requires_login_and_valid_image(): void
     {
         $this->postJson('/api/uploads/editor')->assertUnauthorized();
