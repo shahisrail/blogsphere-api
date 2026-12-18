@@ -33,3 +33,9 @@ php artisan test
 ```
 
 Tests use an isolated SQLite database. `SwaggerContractTest` verifies that the OpenAPI document covers every API route and checks guest/member/admin access. The source for the generated document is `docs/generate_openapi.py`; its synchronized Swagger assets are in `public/docs`.
+
+## Platform additions
+
+Published stories have related and popular API lists (`GET /api/posts/{post}/related` and `GET /api/posts/popular`). Stories can also be read by their stable slug at `GET /api/posts/by-slug/{slug}`; numeric ID URLs remain available. Large story lists support optional `page` and `per_page` query parameters (maximum 50 per page). Without `page`, the original array response remains unchanged for older clients.
+
+Administrator changes are recorded in `admin_audit_logs` with the actor, action, details, and time. The admin activity endpoint now reads this audit trail. Apply migrations with `php artisan migrate` after backing up an existing SQLite database. The Swagger document covers the current 54 API operations; run `npm run docs:sync` from the sibling frontend repository when API routes change.
