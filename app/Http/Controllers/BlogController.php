@@ -194,6 +194,13 @@ class BlogController extends Controller
         return $this->payload($post->refresh(), $r);
     }
 
+    public function showBySlug(Request $r, string $slug)
+    {
+        $post = Post::where('slug', $slug)->firstOrFail();
+        $this->visible($r, $post);
+        return $this->payload($post, $r);
+    }
+
     public function view(Request $r, Post $post)
     {
         abort_unless($post->status === 'published', 404);

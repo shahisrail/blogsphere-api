@@ -11,6 +11,7 @@ Route::get('/site-settings', [B::class, 'siteSettings']);
 Route::get('/tags', [B::class, 'tags']);
 Route::get('/posts', [B::class, 'index']);
 Route::get('/posts/popular', [B::class, 'popular']);
+Route::get('/posts/by-slug/{slug}', [B::class, 'showBySlug']);
 Route::post('/posts', [B::class, 'store']);
 Route::post('/uploads/editor', [B::class, 'editorImage']);
 Route::get('/posts/{post}', [B::class, 'show']);

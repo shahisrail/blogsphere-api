@@ -154,6 +154,15 @@ class BlogWorkflowTest extends TestCase
         $this->assertStringNotContainsString('script', $updated['content']);
     }
 
+    public function test_slug_lookup_preserves_existing_numeric_post_urls(): void
+    {
+        $post = $this->story();
+        $post->update(['slug' => 'read-this-story']);
+        $this->getJson('/api/posts/'.$post->id)->assertOk()->assertJsonPath('id', $post->id);
+        $this->getJson('/api/posts/by-slug/read-this-story')->assertOk()->assertJsonPath('id', $post->id);
+        $this->getJson('/api/posts/by-slug/missing-story')->assertNotFound();
+    }
+
     public function test_editor_image_requires_login_and_valid_image(): void
     {
         $this->postJson('/api/uploads/editor')->assertUnauthorized();
