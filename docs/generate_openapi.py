@@ -22,6 +22,8 @@ schemas = {
     'Author': {'type': 'object', 'properties': {'user': ref('User'), 'posts': array('Post'), 'following': boolean, 'followers_count': integer(), 'following_count': integer(), 'reactions_count': integer()}},
     'SiteSettings': {'type': 'object', 'properties': {'name': string(), 'description': string(), 'logo': string(nullable=True), 'favicon': string(nullable=True)}},
     'Activity': {'type': 'object', 'properties': {'id': integer(), 'message': string(), 'user_name': string(), 'created_at': string(format='date-time')}},
+    'AdminAudit': {'type': 'object', 'properties': {'id': integer(), 'action': string(), 'details': string(nullable=True), 'user_name': string(nullable=True), 'created_at': string(format='date-time')}},
+    'PaginatedPosts': {'type': 'object', 'properties': {'data': array('Post'), 'current_page': integer(), 'last_page': integer(), 'per_page': integer(), 'total': integer()}},
     'Error': {'type': 'object', 'properties': {'message': string(), 'errors': {'type': 'object', 'additionalProperties': array(string())}}},
     'Ok': {'type': 'object', 'properties': {'ok': boolean}},
     'Token': {'type': 'object', 'properties': {'user': ref('User'), 'token': string()}},
@@ -64,8 +66,11 @@ operations = [
     ('get','/tags','Discovery','List managed tags',array(string()),None,'public'),
     ('get','/site-settings','Discovery','Read website branding','SiteSettings',None,'public'),
     ('get','/posts','Posts','List published stories',array('Post'),None,'optional'),
+    ('get','/posts/popular','Posts','List five most popular published stories',array('Post'),None,'optional'),
+    ('get','/posts/by-slug/{slug}','Posts','Read a story by its URL slug','Post',None,'optional'),
     ('post','/posts','Posts','Create draft or submit story','Post','post','member'),
     ('get','/posts/{post}','Posts','Read a visible story','Post',None,'optional'),
+    ('get','/posts/{post}/related','Posts','List related published stories',array('Post'),None,'optional'),
     ('put','/posts/{post}','Posts','Update own story (JSON)','Post','post-json','member'),
     ('post','/posts/{post}','Posts','Update own story with cover upload (multipart)','Post','post','member'),
     ('delete','/posts/{post}','Posts','Delete own story','Ok',None,'member'),
@@ -107,7 +112,7 @@ operations = [
     ('delete','/admin/tags/{tag}','Admin','Delete managed tag',array(string()),None,'admin'),
     ('put','/admin/settings','Admin','Update website branding (JSON)','SiteSettings','settings-json','admin'),
     ('post','/admin/settings','Admin','Update website branding with image uploads (multipart)','SiteSettings','settings','admin'),
-    ('get','/admin/activity','Admin','List recent activity',array('Activity'),None,'admin'),
+    ('get','/admin/activity','Admin','List administrator audit actions',array('AdminAudit'),None,'admin'),
 ]
 
 paths = {}
@@ -119,9 +124,15 @@ for method, path, tag, summary, response, request, permission in operations:
     if permission == 'admin': operation['description'] = 'Requires an administrator Sanctum token.'
     elif permission == 'member': operation['description'] = 'Requires a signed-in, unblocked user.'
     if path.startswith('/posts/{post}') and method == 'get': operation['description'] = 'Published stories are public; drafts require the owner or an admin token.'
-    for param in ('post','user','collection','comment','report','name','tag'):
+    for param in ('post','user','collection','comment','report','name','tag','slug'):
         if '{'+param+'}' in path:
-            operation.setdefault('parameters',[]).append({'name':param,'in':'path','required':True,'schema':integer() if param not in ('name','tag') else string()})
+            operation.setdefault('parameters',[]).append({'name':param,'in':'path','required':True,'schema':integer() if param not in ('name','tag','slug') else string()})
+    if method == 'get' and path in ('/posts', '/me/posts', '/me/bookmarks', '/admin/posts'):
+        operation['parameters'] = operation.get('parameters', []) + [
+            {'name':'page','in':'query','required':False,'schema':integer(minimum=1),'description':'When present, returns a paginated object instead of an array.'},
+            {'name':'per_page','in':'query','required':False,'schema':integer(minimum=1,maximum=50,default=12)},
+        ]
+        operation['responses']['200']['content']['application/json']['schema'] = {'oneOf':[array('Post'), ref('PaginatedPosts')]}
     for code, label in [('401','Unauthenticated'),('403','Forbidden'),('404','Not found'),('422','Validation error'),('500','Server error')]:
         operation['responses'][code] = {'description':label,'content':{'application/json':{'schema':ref('Error')}}}
     paths.setdefault(path,{})[method] = operation

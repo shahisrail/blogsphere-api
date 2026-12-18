@@ -68,11 +68,12 @@ class SwaggerContractTest extends TestCase
     {
         $spec = json_decode(file_get_contents(public_path('docs/openapi.json')), true, flags: JSON_THROW_ON_ERROR);
         $post = Post::where('status', 'published')->firstOrFail();
+        $post->update(['slug' => 'swagger-test-story']);
         $writer = User::where('email', 'writer@blogsphere.test')->firstOrFail();
         $admin = User::where('email', 'admin@blogsphere.test')->firstOrFail();
         foreach ($spec['paths'] as $path => $operations) {
             if (! isset($operations['get'])) continue;
-            $url = str_replace(['{post}', '{user}'], [(string) $post->id, (string) $writer->id], '/api'.$path);
+            $url = str_replace(['{post}', '{user}', '{slug}'], [(string) $post->id, (string) $writer->id, 'swagger-test-story'], '/api'.$path);
             $security = $operations['get']['security'] ?? [];
             if (str_starts_with($path, '/admin/')) Sanctum::actingAs($admin);
             elseif ($security === [['bearerAuth' => []]]) Sanctum::actingAs($writer);
