@@ -161,6 +161,22 @@ class BlogController extends Controller
         return $this->listing(Post::where('status', 'published'), $r);
     }
 
+    public function popular(Request $r)
+    {
+        return Post::where('status', 'published')->withCount(['reactions', 'comments'])
+            ->get()->sortByDesc(fn ($p) => $p->views + $p->reactions_count * 5 + $p->comments_count * 8)
+            ->take(5)->values()->map(fn ($p) => $this->payload($p, $r));
+    }
+
+    public function related(Request $r, Post $post)
+    {
+        $this->visible($r, $post);
+        $tags = $post->tags ?? [];
+        return Post::where('status', 'published')->whereKeyNot($post->id)->get()
+            ->sortByDesc(fn ($candidate) => (int) ($candidate->category === $post->category) * 3 + count(array_intersect($tags, $candidate->tags ?? [])))
+            ->take(3)->values()->map(fn ($p) => $this->payload($p, $r));
+    }
+
     public function show(Request $r, Post $post)
     {
         $this->visible($r, $post);

@@ -41,6 +41,17 @@ class BlogWorkflowTest extends TestCase
         $this->getJson('/api/categories')->assertOk()->assertJsonCount(6);
     }
 
+    public function test_popular_and_related_lists_use_published_stories(): void
+    {
+        $post = $this->story();
+        $popular = $this->getJson('/api/posts/popular')->assertOk()->json();
+        $related = $this->getJson('/api/posts/'.$post->id.'/related')->assertOk()->json();
+        $this->assertCount(5, $popular);
+        $this->assertLessThanOrEqual(3, count($related));
+        $this->assertNotContains($post->id, array_column($related, 'id'));
+        $this->assertNotContains('draft', array_column($popular, 'status'));
+    }
+
     public function test_register_and_login_returns_real_token(): void
     {
         $this->postJson('/api/register', ['name' => 'New Writer', 'email' => 'new@example.com', 'password' => 'password123'])->assertOk()->assertJsonStructure(['user', 'token']);
