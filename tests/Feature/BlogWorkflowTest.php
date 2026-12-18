@@ -225,7 +225,12 @@ class BlogWorkflowTest extends TestCase
         $this->postJson('/api/me/collections/'.$collection['id'].'/posts/'.$post->id)->assertOk()->assertJsonPath('saved', true);
         $this->getJson('/api/me/collections')->assertOk()->assertJsonPath('0.posts.0.id', $post->id);
         $this->postJson('/api/posts/'.$post->id.'/view')->assertOk();
+        $firstSeen = \Illuminate\Support\Facades\DB::table('reading_history')->where('user_id', $this->writer()->id)->where('post_id', $post->id)->value('created_at');
+        $this->travel(1)->minutes();
+        $this->postJson('/api/posts/'.$post->id.'/view')->assertOk();
+        $this->assertSame($firstSeen, \Illuminate\Support\Facades\DB::table('reading_history')->where('user_id', $this->writer()->id)->where('post_id', $post->id)->value('created_at'));
         $this->getJson('/api/me/history')->assertOk()->assertJsonPath('0.is_read', false);
+        $this->patchJson('/api/me/history/'.$post->id)->assertOk();
         $this->patchJson('/api/me/history/'.$post->id)->assertOk();
         $this->getJson('/api/me/history')->assertJsonPath('0.is_read', true);
         $this->deleteJson('/api/me/history/'.$post->id)->assertOk();

@@ -209,7 +209,7 @@ class BlogController extends Controller
     {
         abort_unless($post->status === 'published', 404);
         $post->increment('views');
-        if ($u = $this->viewer($r)) DB::table('reading_history')->updateOrInsert(['user_id' => $u->id, 'post_id' => $post->id], ['updated_at' => now(), 'created_at' => now()]);
+        if ($u = $this->viewer($r)) DB::table('reading_history')->upsert([['user_id' => $u->id, 'post_id' => $post->id, 'created_at' => now(), 'updated_at' => now()]], ['user_id', 'post_id'], ['updated_at']);
 
         return $this->payload($post, $r);
     }
@@ -325,7 +325,9 @@ class BlogController extends Controller
     public function markRead(Request $r, Post $post)
     {
         $u = $this->member($r);
-        abort_unless(DB::table('reading_history')->where('user_id', $u->id)->where('post_id', $post->id)->update(['is_read' => true]), 404);
+        $entry = DB::table('reading_history')->where('user_id', $u->id)->where('post_id', $post->id);
+        abort_unless($entry->exists(), 404);
+        $entry->update(['is_read' => true]);
         return ['ok' => true];
     }
 
