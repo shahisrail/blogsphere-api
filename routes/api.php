@@ -1,0 +1,58 @@
+<?php
+
+use App\Http\Controllers\BlogController as B;
+use Illuminate\Support\Facades\Route;
+
+Route::post('/register', [B::class, 'register'])->middleware('throttle:10,1');
+Route::post('/login', [B::class, 'login'])->middleware('throttle:10,1');
+Route::post('/logout', [B::class, 'logout']);
+Route::get('/categories', [B::class, 'categories']);
+Route::get('/site-settings', [B::class, 'siteSettings']);
+Route::get('/tags', [B::class, 'tags']);
+Route::get('/posts', [B::class, 'index']);
+Route::post('/posts', [B::class, 'store']);
+Route::post('/uploads/editor', [B::class, 'editorImage']);
+Route::get('/posts/{post}', [B::class, 'show']);
+Route::put('/posts/{post}', [B::class, 'update']);
+Route::post('/posts/{post}', [B::class, 'update']);
+Route::delete('/posts/{post}', [B::class, 'destroy']);
+Route::post('/posts/{post}/view', [B::class, 'view'])->middleware('throttle:60,1');
+Route::post('/posts/{post}/reaction', [B::class, 'reaction']);
+Route::post('/posts/{post}/bookmark', [B::class, 'bookmark']);
+Route::get('/posts/{post}/comments', [B::class, 'comments']);
+Route::post('/posts/{post}/comments', [B::class, 'comment'])->middleware('throttle:30,1');
+Route::post('/posts/{post}/report', [B::class, 'report'])->middleware('throttle:10,1');
+Route::get('/me/posts', [B::class, 'mine']);
+Route::get('/me/bookmarks', [B::class, 'bookmarks']);
+Route::get('/me/collections', [B::class, 'collections']);
+Route::post('/me/collections', [B::class, 'createCollection']);
+Route::delete('/me/collections/{collection}', [B::class, 'deleteCollection']);
+Route::post('/me/collections/{collection}/posts/{post}', [B::class, 'collectionPost']);
+Route::get('/me/history', [B::class, 'history']);
+Route::patch('/me/history/{post}', [B::class, 'markRead']);
+Route::delete('/me/history/{post}', [B::class, 'removeHistory']);
+Route::get('/me/notifications', [B::class, 'notifications']);
+Route::put('/me', [B::class, 'profile']);
+Route::post('/me', [B::class, 'profile']);
+Route::get('/authors/{user}', [B::class, 'author']);
+Route::get('/authors/{user}/followers', [B::class, 'followers']);
+Route::get('/authors/{user}/following', [B::class, 'following']);
+Route::post('/authors/{user}', [B::class, 'follow']);
+Route::prefix('admin')->group(function () {
+    Route::get('/posts', [B::class, 'adminPosts']);
+    Route::patch('/posts/{post}', [B::class, 'moderate']);
+    Route::get('/users', [B::class, 'users']);
+    Route::patch('/users/{user}', [B::class, 'block']);
+    Route::get('/comments', [B::class, 'adminComments']);
+    Route::delete('/comments/{comment}', [B::class, 'deleteComment']);
+    Route::get('/reports', [B::class, 'reports']);
+    Route::patch('/reports/{report}', [B::class, 'resolve']);
+    Route::get('/categories', [B::class, 'adminCategories']);
+    Route::post('/tags', [B::class, 'addTag']);
+    Route::delete('/tags/{tag}', [B::class, 'deleteTag']);
+    Route::put('/settings', [B::class, 'updateSiteSettings']);
+    Route::post('/settings', [B::class, 'updateSiteSettings']);
+    Route::get('/activity', [B::class, 'adminActivity']);
+    Route::post('/categories', [B::class, 'addCategory']);
+    Route::delete('/categories/{name}',[B::class, 'deleteCategory']);
+});
