@@ -228,4 +228,14 @@ class BlogWorkflowTest extends TestCase
         $this->getJson('/api/site-settings')->assertJsonPath('description', 'Thoughtful stories');
         $this->deleteJson('/api/admin/tags/Editorial')->assertOk();
     }
+
+    public function test_admin_activity_records_actor_and_action(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $this->postJson('/api/admin/tags', ['name' => 'Audit topic'])->assertOk();
+        $this->getJson('/api/admin/activity')->assertOk()
+            ->assertJsonPath('0.user_name', $this->admin()->name)
+            ->assertJsonPath('0.action', 'Created tag')
+            ->assertJsonPath('0.details', 'Audit topic');
+    }
 }

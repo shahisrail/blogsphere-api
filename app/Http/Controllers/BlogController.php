@@ -77,6 +77,11 @@ class BlogController extends Controller
         DB::table('activity')->insert(['user_id' => $uid, 'message' => $message, 'created_at' => now(), 'updated_at' => now()]);
     }
 
+    private function audit(User $actor, string $action, ?string $details = null): void
+    {
+        DB::table('admin_audit_logs')->insert(['actor_id' => $actor->id, 'action' => $action, 'details' => $details, 'created_at' => now(), 'updated_at' => now()]);
+    }
+
     public function register(Request $r)
     {
         $d = $r->validate(['name' => 'required|string|max:100', 'email' => 'required|email|max:255|unique:users', 'password' => 'required|string|min:8|max:128']);
@@ -125,35 +130,40 @@ class BlogController extends Controller
 
     public function updateSiteSettings(Request $r)
     {
-        $this->administrator($r);
+        $actor = $this->administrator($r);
         $d = $r->validate(['name' => 'required|string|max:100', 'description' => 'nullable|string|max:300', 'logo_file' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:2048', 'favicon_file' => 'nullable|image|mimes:jpeg,jpg,png,webp|max:1024']);
         foreach (['logo_file' => 'logo', 'favicon_file' => 'favicon'] as $input => $key) {
             if ($r->hasFile($input)) $d[$key] = '/storage/'.$r->file($input)->store('branding', 'public');
             unset($d[$input]);
         }
         foreach ($d as $key => $value) DB::table('site_settings')->updateOrInsert(['key' => $key], ['value' => $value]);
+        $this->audit($actor, 'Updated website settings');
         return $this->siteSettings();
     }
 
     public function addTag(Request $r)
     {
-        $this->administrator($r);
+        $actor = $this->administrator($r);
         $d = $r->validate(['name' => 'required|string|max:30|unique:tags,name']);
         DB::table('tags')->insert(['name' => $d['name'], 'created_at' => now(), 'updated_at' => now()]);
+        $this->audit($actor, 'Created tag', $d['name']);
         return $this->tags();
     }
 
     public function deleteTag(Request $r, string $tag)
     {
-        $this->administrator($r);
+        $actor = $this->administrator($r);
         abort_unless(DB::table('tags')->where('name', $tag)->delete(), 404);
+        $this->audit($actor, 'Deleted tag', $tag);
         return $this->tags();
     }
 
     public function adminActivity(Request $r)
     {
         $this->administrator($r);
-        return DB::table('activity')->join('users', 'activity.user_id', '=', 'users.id')->select('activity.id', 'activity.message', 'activity.created_at', 'users.name as user_name')->latest('activity.id')->get();
+        return DB::table('admin_audit_logs')->leftJoin('users', 'admin_audit_logs.actor_id', '=', 'users.id')
+            ->select('admin_audit_logs.id', 'admin_audit_logs.action', 'admin_audit_logs.details', 'admin_audit_logs.created_at', 'users.name as user_name')
+            ->latest('admin_audit_logs.id')->get();
     }
 
     public function index(Request $r)
@@ -442,13 +452,14 @@ return $this->author($r, $user);
 
     public function moderate(Request $r, Post $post)
     {
-        $this->administrator($r);
+        $actor = $this->administrator($r);
         $d = $r->validate(['status' => 'sometimes|in:published,pending,rejected,draft', 'featured' => 'sometimes|boolean']);
         if (($d['status'] ?? null) === 'published' && $post->scheduled_at?->isFuture()) $d['status'] = 'scheduled';
         $post->update($d);
         if (isset($d['status'])) {
             $this->activity($post->user_id, 'Your story was '.$d['status'].'.');
         }
+        $this->audit($actor, 'Moderated story', $post->title.' · '.$post->status);
 
 return $this->payload($post, $r);
     }
@@ -462,12 +473,13 @@ return $this->payload($post, $r);
 
     public function block(Request $r, User $user)
     {
-        $this->administrator($r);
+        $actor = $this->administrator($r);
         abort_if($user->role === 'admin', 403);
         $user->update($r->validate(['blocked' => 'required|boolean']));
         if ($user->blocked) {
             $user->tokens()->delete();
         }
+        $this->audit($actor, $user->blocked ? 'Blocked user' : 'Unblocked user', $user->name);
 
 return $user;
     }
@@ -481,8 +493,9 @@ return $user;
 
     public function deleteComment(Request $r, Comment $comment)
     {
-        $this->administrator($r);
+        $actor = $this->administrator($r);
         $comment->delete();
+        $this->audit($actor, 'Deleted comment', 'Comment #'.$comment->id);
 
         return ['ok' => true];
     }
@@ -496,26 +509,29 @@ return $user;
 
     public function resolve(Request $r, Report $report)
     {
-        $this->administrator($r);
+        $actor = $this->administrator($r);
         $report->update(['status' => 'resolved']);
+        $this->audit($actor, 'Resolved report', 'Report #'.$report->id);
 
         return $report;
     }
 
     public function addCategory(Request $r)
     {
-        $this->administrator($r);
+        $actor = $this->administrator($r);
         $d = $r->validate(['name' => 'required|string|max:60|unique:categories']);
         DB::table('categories')->insert($d + ['created_at' => now(), 'updated_at' => now()]);
+        $this->audit($actor, 'Created category', $d['name']);
 
         return $this->categories();
     }
 
     public function deleteCategory(Request $r,string $name)
     {
-        $this->administrator($r);
+        $actor = $this->administrator($r);
         abort_if(Post::where('category',$name)->exists(),422,'Category is in use.');
         DB::table('categories')->where('name',$name)->delete();
+        $this->audit($actor, 'Deleted category', $name);
 
         return $this->categories();
     }
