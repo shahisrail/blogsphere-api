@@ -174,6 +174,15 @@ class BlogWorkflowTest extends TestCase
         $this->getJson('/api/posts/by-slug/missing-story')->assertNotFound();
     }
 
+    public function test_rich_image_caption_and_size_are_sanitized(): void
+    {
+        $html = \App\Support\RichText::clean('<figure><img src="/storage/editor/photo.png" alt="A tree" width="640" onerror="evil()"><figcaption>Morning light</figcaption></figure><img src="/storage/editor/huge.png" width="90000">');
+        $this->assertStringContainsString('<figcaption>Morning light</figcaption>', $html);
+        $this->assertStringContainsString('width="640"', $html);
+        $this->assertStringNotContainsString('onerror', $html);
+        $this->assertStringNotContainsString('90000', $html);
+    }
+
     public function test_editor_image_requires_login_and_valid_image(): void
     {
         $this->postJson('/api/uploads/editor')->assertUnauthorized();

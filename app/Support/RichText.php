@@ -39,8 +39,9 @@ class RichText
             $allowed = match ($name) {
                 'href' => $tag === 'a' && preg_match('~^(https?://|mailto:|/)~i', $value),
                 'src' => ($tag === 'img' && preg_match('~^(https?://|/storage/)~i', $value)) || ($tag === 'iframe' && preg_match('~^https://www\.(youtube-nocookie|youtube)\.com/embed/[\w-]+(\?.*)?$~', $value)),
-                'alt', 'title' => in_array($tag, ['img', 'a'], true),
-                'width', 'height' => in_array($tag, ['img', 'iframe'], true) && ctype_digit($value),
+                'alt', 'title' => in_array($tag, ['img', 'a'], true) && mb_strlen($value) <= 300,
+                'width', 'height' => in_array($tag, ['img', 'iframe'], true) && ctype_digit($value) && (int) $value >= 1 && (int) $value <= 1600,
+                'loading' => $tag === 'img' && $value === 'lazy',
                 'colspan', 'rowspan' => in_array($tag, ['td', 'th'], true) && ctype_digit($value),
                 'allowfullscreen' => $tag === 'iframe',
                 'frameborder' => $tag === 'iframe' && ctype_digit($value),
