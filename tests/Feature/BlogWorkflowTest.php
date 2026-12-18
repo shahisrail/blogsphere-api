@@ -272,4 +272,24 @@ class BlogWorkflowTest extends TestCase
             ->assertJsonPath('0.action', 'Created tag')
             ->assertJsonPath('0.details', 'Audit topic');
     }
+
+    public function test_admin_audit_keeps_moderation_and_user_changes(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $post = $this->story();
+        $writer = $this->writer();
+        $this->patchJson('/api/admin/posts/'.$post->id, ['featured' => true])->assertOk();
+        $this->patchJson('/api/admin/users/'.$writer->id, ['blocked' => true])->assertOk();
+        $actions = array_column($this->getJson('/api/admin/activity')->assertOk()->json(), 'action');
+        $this->assertContains('Moderated story', $actions);
+        $this->assertContains('Blocked user', $actions);
+    }
+
+    public function test_admin_story_list_supports_server_pagination(): void
+    {
+        Sanctum::actingAs($this->admin());
+        $response = $this->getJson('/api/admin/posts?page=1&per_page=3')->assertOk()->json();
+        $this->assertCount(3, $response['data']);
+        $this->assertSame(Post::count(), $response['total']);
+    }
 }
