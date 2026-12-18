@@ -52,6 +52,17 @@ class BlogWorkflowTest extends TestCase
         $this->assertNotContains('draft', array_column($popular, 'status'));
     }
 
+    public function test_post_listing_accepts_bounded_optional_pagination(): void
+    {
+        $first = $this->getJson('/api/posts?page=1&per_page=2')->assertOk()->json();
+        $second = $this->getJson('/api/posts?page=2&per_page=2')->assertOk()->json();
+        $this->assertCount(2, $first['data']);
+        $this->assertSame(6, $first['total']);
+        $this->assertNotSame($first['data'][0]['id'], $second['data'][0]['id']);
+        $this->getJson('/api/posts?page=1&per_page=100')->assertUnprocessable();
+        $this->getJson('/api/posts')->assertOk()->assertJsonCount(6);
+    }
+
     public function test_register_and_login_returns_real_token(): void
     {
         $this->postJson('/api/register', ['name' => 'New Writer', 'email' => 'new@example.com', 'password' => 'password123'])->assertOk()->assertJsonStructure(['user', 'token']);

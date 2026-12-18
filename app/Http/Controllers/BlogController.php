@@ -69,6 +69,10 @@ class BlogController extends Controller
 
     private function listing($query, Request $r)
     {
+        if ($r->filled('page')) {
+            $options = $r->validate(['page' => 'integer|min:1', 'per_page' => 'sometimes|integer|min:1|max:50']);
+            return $query->latest()->paginate($options['per_page'] ?? 12)->through(fn ($p) => $this->payload($p, $r));
+        }
         return $query->latest()->get()->map(fn ($p) => $this->payload($p, $r));
     }
 
